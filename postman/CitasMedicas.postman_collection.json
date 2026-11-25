@@ -1,0 +1,65 @@
+{
+  "info": {
+    "_postman_id": "27e86ae1-8caf-4a88-b077-67a147b7cc2e",
+    "name": "API Citas Médicas",
+    "description": "CRUD de pacientes y citas. Los GET individuales usan IDs de consulta independientes. PUT y DELETE solo usan IDs temporales guardados por un POST exitoso.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "paciente_consulta_id", "value": "1" },
+    { "key": "cita_consulta_id", "value": "1" },
+    { "key": "temp_paciente_id", "value": "" },
+    { "key": "temp_cita_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Pacientes",
+      "item": [
+        { "name": "GET listar pacientes", "request": { "method": "GET", "header": [], "url": "{{base_url}}/pacientes" } },
+        { "name": "GET paciente por ID", "request": { "method": "GET", "header": [], "url": "{{base_url}}/pacientes/{{paciente_consulta_id}}" } },
+        {
+          "name": "POST crear paciente temporal",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.unset('temp_paciente_id');", "pm.collectionVariables.unset('temp_cita_id');", "const suffix = String(Date.now() % 100000000).padStart(8, '0');", "pm.collectionVariables.set('test_dni', suffix);", "pm.collectionVariables.set('test_celular', '9' + suffix);"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "const id = body && body.id;", "const creado = pm.response.code === 201 && Number.isInteger(id) && id > 0;", "pm.test('Paciente creado con ID válido', () => pm.expect(creado).to.eql(true));", "if (creado) pm.collectionVariables.set('temp_paciente_id', String(id));"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{test_dni}}\",\n  \"nombre\": \"Paciente\",\n  \"apellido\": \"Prueba API\",\n  \"fecha_de_nacimiento\": \"1990-05-12\",\n  \"celular\": \"{{test_celular}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/pacientes" }
+        },
+        {
+          "name": "PUT actualizar paciente temporal",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const id = pm.collectionVariables.get('temp_paciente_id');", "if (!/^[1-9]\\d*$/.test(String(id || ''))) { console.error('Ejecuta primero POST crear paciente temporal y obtén un ID válido.'); pm.execution.skipRequest(); }"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{test_dni}}\",\n  \"nombre\": \"Paciente Editado\",\n  \"apellido\": \"Prueba API\",\n  \"fecha_de_nacimiento\": \"1990-05-12\",\n  \"celular\": \"{{test_celular}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/pacientes/{{temp_paciente_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "Citas",
+      "item": [
+        { "name": "GET listar citas", "request": { "method": "GET", "header": [], "url": "{{base_url}}/citas" } },
+        { "name": "GET cita por ID", "request": { "method": "GET", "header": [], "url": "{{base_url}}/citas/{{cita_consulta_id}}" } },
+        {
+          "name": "POST crear cita temporal",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.unset('temp_cita_id');", "const pacienteId = pm.collectionVariables.get('temp_paciente_id');", "if (!/^[1-9]\\d*$/.test(String(pacienteId || ''))) { console.error('Ejecuta primero POST crear paciente temporal y obtén un ID válido.'); pm.execution.skipRequest(); }"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["const body = pm.response.json();", "const id = body && body.id;", "const creado = pm.response.code === 201 && Number.isInteger(id) && id > 0;", "pm.test('Cita creada con ID válido', () => pm.expect(creado).to.eql(true));", "if (creado) pm.collectionVariables.set('temp_cita_id', String(id));"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"id_paciente\": {{temp_paciente_id}},\n  \"fecha\": \"2026-12-15\",\n  \"hora\": \"10:30\",\n  \"pre_diagnostico\": \"Control general de prueba\",\n  \"estado\": \"en espera\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/citas" }
+        },
+        {
+          "name": "PUT actualizar cita temporal",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const id = pm.collectionVariables.get('temp_cita_id');", "const pacienteId = pm.collectionVariables.get('temp_paciente_id');", "if (!/^[1-9]\\d*$/.test(String(id || '')) || !/^[1-9]\\d*$/.test(String(pacienteId || ''))) { console.error('Ejecuta primero los POST de paciente y cita temporal para obtener IDs válidos.'); pm.execution.skipRequest(); }"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"id_paciente\": {{temp_paciente_id}},\n  \"fecha\": \"2026-12-16\",\n  \"hora\": \"11:00\",\n  \"pre_diagnostico\": \"Control actualizado de prueba\",\n  \"estado\": \"atendido\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/citas/{{temp_cita_id}}" }
+        },
+        { "name": "DELETE cita temporal (antes del paciente)", "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const id = pm.collectionVariables.get('temp_cita_id');", "if (!/^[1-9]\\d*$/.test(String(id || ''))) { console.error('Ejecuta primero POST crear cita temporal y obtén un ID válido.'); pm.execution.skipRequest(); }"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.unset('temp_cita_id');"] } }], "request": { "method": "DELETE", "header": [], "url": "{{base_url}}/citas/{{temp_cita_id}}" } }
+      ]
+    },
+    {
+      "name": "Limpieza",
+      "item": [
+        { "name": "DELETE paciente temporal (ejecutar al finalizar las citas)", "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const id = pm.collectionVariables.get('temp_paciente_id');", "if (!/^[1-9]\\d*$/.test(String(id || ''))) { console.error('Ejecuta primero POST crear paciente temporal y obtén un ID válido.'); pm.execution.skipRequest(); }"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.unset('temp_paciente_id');"] } }], "request": { "method": "DELETE", "header": [], "url": "{{base_url}}/pacientes/{{temp_paciente_id}}" } }
+      ]
+    },
+    {
+      "name": "Validación y errores",
+      "item": [
+        { "name": "POST paciente inválido (espera 400)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Validación 400', () => pm.response.to.have.status(400));"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"dni\": \"123\",\n  \"nombre\": \"Inválido\",\n  \"apellido\": \"Prueba\",\n  \"fecha_de_nacimiento\": \"1990-05-12\",\n  \"celular\": \"123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/pacientes" } },
+        { "name": "GET paciente inexistente (espera 404)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('No encontrado 404', () => pm.response.to.have.status(404));"] } }], "request": { "method": "GET", "header": [], "url": "{{base_url}}/pacientes/2147483647" } }
+      ]
+    }
+  ]
+}

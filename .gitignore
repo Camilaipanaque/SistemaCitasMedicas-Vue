@@ -1,0 +1,50 @@
+# Secretos y configuración de entorno
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Entornos virtuales y cachés de Python
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+coverage.xml
+htmlcov/
+
+# Configuración local de editores e IDEs
+.vscode/
+.idea/
+*.code-workspace
+
+# Archivos temporales y del sistema
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Datos locales de Postman (se conserva la colección compartible)
+.postman/
+postman/*/
+postman/.env*
+postman/environments/
+postman/globals/
+postman/local/
+postman/history/

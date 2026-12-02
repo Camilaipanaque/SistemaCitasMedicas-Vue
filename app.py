@@ -10,6 +10,21 @@ from mysql.connector import errorcode
 
 load_dotenv()
 app = Flask(__name__)
+# Vite se sirve en el puerto 5173; solo se permiten los dos hostnames locales.
+ORIGENES_FRONTEND = {"http://localhost:5173", "http://127.0.0.1:5173"}
+
+
+@app.after_request
+def agregar_cors_local(respuesta):
+    origen = request.headers.get("Origin")
+    if origen in ORIGENES_FRONTEND:
+        respuesta.headers["Access-Control-Allow-Origin"] = origen
+        respuesta.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+        respuesta.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        respuesta.headers.add("Vary", "Origin")
+    return respuesta
+
+
 ESTADOS = {"en espera", "atendido"}
 
 

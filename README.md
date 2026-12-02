@@ -1,10 +1,11 @@
-# API de citas médicas
+# Sistema de citas médicas
 
-API REST académica con Flask y MySQL/MariaDB para administrar pacientes y citas. Se conecta a la base `citas_medicas` existente; la aplicación no crea tablas ni carga datos al iniciar.
+Aplicación académica para administrar pacientes y citas, con API REST en Flask/MySQL y frontend Vue 3, Vite y TypeScript. Se conecta a la base `citas_medicas` existente; la aplicación no crea tablas ni carga datos al iniciar.
 
 ## Requisitos
 
 - Python 3.10 o superior.
+- Node.js 20.19+ o 22.12+ y npm.
 - XAMPP con MySQL/MariaDB iniciado.
 - Base de datos `citas_medicas` con tablas `pacientes` y `citas`.
 
@@ -29,7 +30,22 @@ API REST académica con Flask y MySQL/MariaDB para administrar pacientes y citas
 
    La API queda en `http://127.0.0.1:5000`.
 
+6. En otra terminal, inicia el frontend:
+
+   ```powershell
+   cd frontend
+   Copy-Item .env.example .env
+   npm install
+   npm run dev
+   ```
+
+   Abre `http://127.0.0.1:5173`. El frontend utiliza `VITE_API_URL` (por defecto `http://127.0.0.1:5000`). CORS autoriza solo `http://127.0.0.1:5173` y `http://localhost:5173` para desarrollo local.
+
+Para generar la versión lista para producción: `cd frontend; npm run build`. Los archivos quedan en `frontend/dist`.
+
 La aplicación no modifica el esquema ni los registros existentes automáticamente. `citas_medicas.sql` es una plantilla de referencia para una base vacía; contiene DDL e inserts ficticios y **no debe ejecutarse sobre la base existente**, pues sus IDs/DNI podrían colisionar.
+
+El panel muestra únicamente información devuelta por la API. No incorpora datos de demostración. Al publicar el repositorio, revisa que `.env` y cualquier exportación de datos personales permanezcan fuera de Git; el frontend no contiene credenciales de base de datos.
 
 ## Rutas
 

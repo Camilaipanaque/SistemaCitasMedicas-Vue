@@ -8,6 +8,7 @@
 
 # Entornos virtuales y cachés de Python
 .venv/
+**/.venv/
 venv/
 env/
 ENV/
@@ -48,3 +49,11 @@ postman/environments/
 postman/globals/
 postman/local/
 postman/history/
+
+# Frontend
+node_modules/
+dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
